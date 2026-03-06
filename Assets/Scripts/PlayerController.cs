@@ -6,10 +6,18 @@ public class PlayerController : MonoBehaviour
     public float jumpForce = 10f;
     public float gravityMultiplier = 1f;
     public bool gameOver = false;
+    
+    public Animator animator;
+    
+    public ParticleSystem fxDirt;
+    public GameObject fxExplosionPrefab;
     private Rigidbody rb;
     private InputAction jumpAction;
     // 5.8 add audio source variable to play crash sound
     private AudioSource audioSource;
+    
+    public AudioClip audiojump;
+    public AudioClip audioCrash;
 
     private bool isOnGround = true;
 
@@ -30,6 +38,7 @@ public class PlayerController : MonoBehaviour
     void Start()
     {
         Physics.gravity *= gravityMultiplier;
+        animator.SetFloat("Speed_f", 1.0f);
     }
 
     // Update is called once per frame
@@ -44,6 +53,9 @@ public class PlayerController : MonoBehaviour
         {
             rb.AddForce(jumpForce * Vector3.up, ForceMode.Impulse);
             isOnGround = false;
+            audioSource.PlayOneShot(audiojump);
+            animator.SetTrigger("Jump_trig");
+            fxDirt.Stop();
         }
     }
 
@@ -52,11 +64,18 @@ public class PlayerController : MonoBehaviour
         if (collision.gameObject.CompareTag("Ground"))
         {
             isOnGround = true;
+            fxDirt.Play();
         }
         else if (collision.gameObject.CompareTag("Obstacle"))
         {
             Debug.Log("Game Over!");
             gameOver = true;
+            fxDirt.Stop();
+            animator.SetBool("Death_b", true);
+            animator.SetInteger("DeathType_int", 1);
+            audioSource.PlayOneShot(audioCrash);
+            Instantiate(fxExplosionPrefab, transform.position, Quaternion.identity);
+            
         }
     }
 }
